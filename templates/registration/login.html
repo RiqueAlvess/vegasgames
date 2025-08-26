@@ -1,0 +1,225 @@
+{% extends 'base.html' %}
+
+{% block title %}🎰 Login - Vegas Casino{% endblock %}
+
+{% block content %}
+<div class="min-h-[calc(100vh-200px)] flex items-center justify-center py-8">
+    <div class="w-full max-w-md">
+        <!-- Main Login Card -->
+        <div class="card-game relative overflow-hidden">
+            <!-- Background Pattern -->
+            <div class="absolute inset-0 opacity-5">
+                <div class="absolute top-4 right-4 text-6xl">🎰</div>
+                <div class="absolute bottom-4 left-4 text-6xl">🎲</div>
+                <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-8xl opacity-50">
+                    💰</div>
+            </div>
+
+            <!-- Header -->
+            <div class="relative z-10 text-center mb-8">
+                <div class="text-6xl mb-4">🎰</div>
+                <h2 class="text-3xl font-bold neon-text mb-2">
+                    <span class="text-neon-gold">BEM-VINDO</span>
+                    <span class="text-foreground"> DE VOLTA!</span>
+                </h2>
+                <p class="text-muted-foreground">Entre e continue sua jornada no casino!</p>
+
+                <!-- Welcome bonus banner -->
+                <div class="mt-4 bg-gradient-to-r from-primary/20 to-accent/20 border border-primary/30 rounded-lg p-3">
+                    <p class="text-sm text-neon-gold font-semibold">🎁 Créditos de boas-vindas disponíveis!</p>
+                </div>
+            </div>
+
+            <!-- Login Form -->
+            <form method="post" class="relative z-10 space-y-6">
+                {% csrf_token %}
+
+                <!-- Username Field -->
+                <div class="space-y-2">
+                    <label for="{{ form.username.id_for_label }}"
+                        class="flex items-center space-x-2 text-sm font-medium text-foreground">
+                        <span>👤</span>
+                        <span>Nome de Usuário</span>
+                    </label>
+                    <div class="relative">
+                        <input type="text" name="{{ form.username.name }}" id="{{ form.username.id_for_label }}"
+                            class="w-full px-4 py-3 pl-12 bg-input border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 text-foreground placeholder-muted-foreground"
+                            placeholder="Digite seu usuário" required>
+                        <div class="absolute left-4 top-1/2 transform -translate-y-1/2 text-muted-foreground">
+                            👤
+                        </div>
+                    </div>
+                    {% if form.username.errors %}
+                    <div class="text-secondary text-sm flex items-center space-x-2">
+                        <span>❌</span>
+                        <span>{{ form.username.errors.0 }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Password Field -->
+                <div class="space-y-2">
+                    <label for="{{ form.password.id_for_label }}"
+                        class="flex items-center space-x-2 text-sm font-medium text-foreground">
+                        <span>🔐</span>
+                        <span>Senha</span>
+                    </label>
+                    <div class="relative">
+                        <input type="password" name="{{ form.password.name }}" id="{{ form.password.id_for_label }}"
+                            class="w-full px-4 py-3 pl-12 bg-input border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 text-foreground placeholder-muted-foreground"
+                            placeholder="Digite sua senha" required>
+                        <div class="absolute left-4 top-1/2 transform -translate-y-1/2 text-muted-foreground">
+                            🔐
+                        </div>
+                        <button type="button" onclick="togglePassword()"
+                            class="absolute right-4 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors">
+                            <span id="eyeIcon">👁️</span>
+                        </button>
+                    </div>
+                    {% if form.password.errors %}
+                    <div class="text-secondary text-sm flex items-center space-x-2">
+                        <span>❌</span>
+                        <span>{{ form.password.errors.0 }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Remember Me & Forgot Password -->
+                <div class="flex items-center justify-between text-sm">
+                    <label class="flex items-center space-x-2 cursor-pointer">
+                        <input type="checkbox" name="remember"
+                            class="rounded border-border text-primary focus:ring-primary">
+                        <span class="text-muted-foreground">Lembrar de mim</span>
+                    </label>
+                    <a href="#" class="text-primary hover:text-neon-gold transition-colors">
+                        Esqueceu a senha?
+                    </a>
+                </div>
+
+                <!-- Login Button -->
+                <button type="submit" class="w-full btn-vegas text-lg py-4 relative overflow-hidden group">
+                    <span class="relative z-10 flex items-center justify-center space-x-2">
+                        <span>🎮</span>
+                        <span>ENTRAR NO CASINO</span>
+                    </span>
+
+                    <!-- Hover effect -->
+                    <div
+                        class="absolute inset-0 bg-gradient-to-r from-yellow-400 to-yellow-300 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    </div>
+                </button>
+
+                <!-- Divider -->
+                <div class="relative">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-border"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm">
+                        <span class="px-4 bg-card text-muted-foreground">ou</span>
+                    </div>
+                </div>
+
+                <!-- Social Login (placeholder) -->
+                <div class="grid grid-cols-2 gap-3">
+                    <button type="button"
+                        class="flex items-center justify-center space-x-2 bg-muted hover:bg-muted/80 text-foreground px-4 py-3 rounded-lg transition-all duration-300 hover:scale-105">
+                        <span>📧</span>
+                        <span class="text-sm">Google</span>
+                    </button>
+                    <button type="button"
+                        class="flex items-center justify-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-lg transition-all duration-300 hover:scale-105">
+                        <span>📘</span>
+                        <span class="text-sm">Facebook</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Sign Up Link -->
+        <div class="mt-6 text-center">
+            <p class="text-muted-foreground">
+                Novo no Vegas Casino?
+                <a href="{% url 'signup' %}"
+                    class="text-primary hover:text-neon-gold font-semibold transition-colors duration-200">
+                    Criar conta grátis 🎁
+                </a>
+            </p>
+
+            <!-- Benefits -->
+            <div class="mt-4 grid grid-cols-3 gap-4 text-center">
+                <div class="bg-card/30 rounded-lg p-3">
+                    <div class="text-2xl mb-1">💰</div>
+                    <p class="text-xs text-muted-foreground">500 Créditos Grátis</p>
+                </div>
+                <div class="bg-card/30 rounded-lg p-3">
+                    <div class="text-2xl mb-1">🏆</div>
+                    <p class="text-xs text-muted-foreground">Conquistas</p>
+                </div>
+                <div class="bg-card/30 rounded-lg p-3">
+                    <div class="text-2xl mb-1">👑</div>
+                    <p class="text-xs text-muted-foreground">Status VIP</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security Notice -->
+        <div class="mt-6 bg-accent/10 border border-accent/30 rounded-lg p-4">
+            <div class="flex items-center space-x-3">
+                <div class="text-accent text-2xl">🛡️</div>
+                <div>
+                    <h3 class="text-accent font-semibold text-sm">Segurança Garantida</h3>
+                    <p class="text-accent-foreground text-xs">
+                        Seus dados estão protegidos com criptografia SSL de última geração.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function togglePassword() {
+        const passwordInput = document.getElementById('{{ form.password.id_for_label }}');
+        const eyeIcon = document.getElementById('eyeIcon');
+
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            eyeIcon.textContent = '🙈';
+        } else {
+            passwordInput.type = 'password';
+            eyeIcon.textContent = '👁️';
+        }
+    }
+
+    // Auto-focus no primeiro campo
+    document.addEventListener('DOMContentLoaded', function () {
+        const usernameInput = document.getElementById('{{ form.username.id_for_label }}');
+        if (usernameInput) {
+            usernameInput.focus();
+        }
+    });
+
+    // Animação no botão de login
+    document.querySelector('form').addEventListener('submit', function (e) {
+        const submitBtn = document.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+
+        submitBtn.innerHTML = `
+            <span class="flex items-center justify-center space-x-2">
+                <span>⏳</span>
+                <span>ENTRANDO...</span>
+            </span>
+        `;
+
+        submitBtn.disabled = true;
+
+        // Se houver erro, restaurar o botão
+        setTimeout(() => {
+            if (document.querySelector('.text-secondary')) {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        }, 1000);
+    });
+</script>
+{% endblock %}

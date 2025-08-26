@@ -1,0 +1,381 @@
+{% extends 'base.html' %}
+
+{% block title %}🎁 Criar Conta - Vegas Casino{% endblock %}
+
+{% block content %}
+<div class="min-h-[calc(100vh-200px)] flex items-center justify-center py-8">
+    <div class="w-full max-w-lg">
+        <!-- Welcome Bonus Banner -->
+        <div
+            class="mb-6 bg-gradient-to-r from-primary/20 via-secondary/20 to-accent/20 border border-primary/30 rounded-xl p-6 text-center animate-pulse-neon">
+            <div class="text-4xl mb-3">🎁</div>
+            <h3 class="text-2xl font-bold text-neon-gold mb-2">BÔNUS DE BOAS-VINDAS!</h3>
+            <p class="text-foreground text-lg font-semibold">500 CRÉDITOS GRÁTIS</p>
+            <p class="text-muted-foreground text-sm">+ Status VIP Bronze + Conquistas Exclusivas</p>
+        </div>
+
+        <!-- Main Signup Card -->
+        <div class="card-game relative overflow-hidden">
+            <!-- Background Pattern -->
+            <div class="absolute inset-0 opacity-5">
+                <div class="absolute top-4 right-4 text-6xl">💎</div>
+                <div class="absolute bottom-4 left-4 text-6xl">🏆</div>
+                <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-8xl opacity-50">
+                    🎰</div>
+            </div>
+
+            <!-- Header -->
+            <div class="relative z-10 text-center mb-8">
+                <div class="text-6xl mb-4">🚀</div>
+                <h2 class="text-3xl font-bold neon-text mb-2">
+                    <span class="text-neon-gold">JUNTE-SE AO</span>
+                    <span class="text-neon-red"> VEGAS CASINO!</span>
+                </h2>
+                <p class="text-muted-foreground">Crie sua conta e comece a ganhar agora!</p>
+            </div>
+
+            <!-- Signup Form -->
+            <form method="post" class="relative z-10 space-y-6" id="signupForm">
+                {% csrf_token %}
+
+                <!-- Username Field -->
+                <div class="space-y-2">
+                    <label for="{{ form.username.id_for_label }}"
+                        class="flex items-center space-x-2 text-sm font-medium text-foreground">
+                        <span>👤</span>
+                        <span>Nome de Usuário</span>
+                        <span class="text-secondary text-xs">*</span>
+                    </label>
+                    <div class="relative">
+                        <input type="text" name="{{ form.username.name }}" id="{{ form.username.id_for_label }}"
+                            class="w-full px-4 py-3 pl-12 bg-input border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 text-foreground placeholder-muted-foreground"
+                            placeholder="Escolha seu nome de usuário" required>
+                        <div class="absolute left-4 top-1/2 transform -translate-y-1/2 text-muted-foreground">
+                            👤
+                        </div>
+                        <div class="absolute right-4 top-1/2 transform -translate-y-1/2" id="usernameStatus"></div>
+                    </div>
+                    {% if form.username.errors %}
+                    <div class="text-secondary text-sm flex items-center space-x-2">
+                        <span>❌</span>
+                        <span>{{ form.username.errors.0 }}</span>
+                    </div>
+                    {% endif %}
+                    {% if form.username.help_text %}
+                    <div class="text-muted-foreground text-xs flex items-start space-x-2">
+                        <span>💡</span>
+                        <span>{{ form.username.help_text }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Password Field -->
+                <div class="space-y-2">
+                    <label for="{{ form.password1.id_for_label }}"
+                        class="flex items-center space-x-2 text-sm font-medium text-foreground">
+                        <span>🔐</span>
+                        <span>Senha</span>
+                        <span class="text-secondary text-xs">*</span>
+                    </label>
+                    <div class="relative">
+                        <input type="password" name="{{ form.password1.name }}" id="{{ form.password1.id_for_label }}"
+                            class="w-full px-4 py-3 pl-12 pr-12 bg-input border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 text-foreground placeholder-muted-foreground"
+                            placeholder="Crie uma senha forte" required>
+                        <div class="absolute left-4 top-1/2 transform -translate-y-1/2 text-muted-foreground">
+                            🔐
+                        </div>
+                        <button type="button" onclick="togglePassword('{{ form.password1.id_for_label }}', 'eyeIcon1')"
+                            class="absolute right-4 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors">
+                            <span id="eyeIcon1">👁️</span>
+                        </button>
+                    </div>
+                    <!-- Password Strength Indicator -->
+                    <div class="space-y-2">
+                        <div class="flex space-x-1" id="passwordStrength">
+                            <div class="h-1 flex-1 bg-muted rounded"></div>
+                            <div class="h-1 flex-1 bg-muted rounded"></div>
+                            <div class="h-1 flex-1 bg-muted rounded"></div>
+                            <div class="h-1 flex-1 bg-muted rounded"></div>
+                        </div>
+                        <p class="text-xs text-muted-foreground" id="strengthText">Digite uma senha para ver a força</p>
+                    </div>
+                    {% if form.password1.errors %}
+                    <div class="text-secondary text-sm space-y-1">
+                        {% for error in form.password1.errors %}
+                        <div class="flex items-start space-x-2">
+                            <span>❌</span>
+                            <span>{{ error }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    {% if form.password1.help_text %}
+                    <div class="text-muted-foreground text-xs space-y-1">
+                        {% for line in form.password1.help_text|linebreaks|striptags|split:'.' %}
+                        {% if line.strip %}
+                        <div class="flex items-start space-x-2">
+                            <span>🔹</span>
+                            <span>{{ line.strip }}.</span>
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Confirm Password Field -->
+                <div class="space-y-2">
+                    <label for="{{ form.password2.id_for_label }}"
+                        class="flex items-center space-x-2 text-sm font-medium text-foreground">
+                        <span>🔒</span>
+                        <span>Confirmar Senha</span>
+                        <span class="text-secondary text-xs">*</span>
+                    </label>
+                    <div class="relative">
+                        <input type="password" name="{{ form.password2.name }}" id="{{ form.password2.id_for_label }}"
+                            class="w-full px-4 py-3 pl-12 pr-12 bg-input border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300 text-foreground placeholder-muted-foreground"
+                            placeholder="Confirme sua senha" required>
+                        <div class="absolute left-4 top-1/2 transform -translate-y-1/2 text-muted-foreground">
+                            🔒
+                        </div>
+                        <button type="button" onclick="togglePassword('{{ form.password2.id_for_label }}', 'eyeIcon2')"
+                            class="absolute right-4 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors">
+                            <span id="eyeIcon2">👁️</span>
+                        </button>
+                    </div>
+                    <div id="passwordMatch" class="text-sm"></div>
+                    {% if form.password2.errors %}
+                    <div class="text-secondary text-sm flex items-center space-x-2">
+                        <span>❌</span>
+                        <span>{{ form.password2.errors.0 }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Terms & Conditions -->
+                <div class="flex items-start space-x-3">
+                    <input type="checkbox" id="terms" class="mt-1 rounded border-border text-primary focus:ring-primary"
+                        required>
+                    <label for="terms" class="text-sm text-muted-foreground cursor-pointer">
+                        Eu concordo com os
+                        <a href="#" class="text-primary hover:text-neon-gold transition-colors">Termos de Uso</a>
+                        e
+                        <a href="#" class="text-primary hover:text-neon-gold transition-colors">Política de
+                            Privacidade</a>
+                        do Vegas Casino. Confirmo que tenho mais de 18 anos.
+                    </label>
+                </div>
+
+                <!-- Marketing Consent -->
+                <div class="flex items-start space-x-3">
+                    <input type="checkbox" id="marketing"
+                        class="mt-1 rounded border-border text-primary focus:ring-primary">
+                    <label for="marketing" class="text-sm text-muted-foreground cursor-pointer">
+                        🎁 Quero receber ofertas exclusivas, bônus especiais e promoções VIP por email.
+                    </label>
+                </div>
+
+                <!-- Create Account Button -->
+                <button type="submit" class="w-full btn-vegas text-lg py-4 relative overflow-hidden group"
+                    id="createAccountBtn">
+                    <span class="relative z-10 flex items-center justify-center space-x-2">
+                        <span>🚀</span>
+                        <span>CRIAR CONTA E GANHAR 500 CRÉDITOS</span>
+                    </span>
+
+                    <!-- Hover effect -->
+                    <div
+                        class="absolute inset-0 bg-gradient-to-r from-yellow-400 to-yellow-300 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    </div>
+                </button>
+
+                <!-- Social Signup -->
+                <div class="relative">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-border"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm">
+                        <span class="px-4 bg-card text-muted-foreground">ou cadastre-se com</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <button type="button"
+                        class="flex items-center justify-center space-x-2 bg-muted hover:bg-muted/80 text-foreground px-4 py-3 rounded-lg transition-all duration-300 hover:scale-105">
+                        <span>📧</span>
+                        <span class="text-sm">Google</span>
+                    </button>
+                    <button type="button"
+                        class="flex items-center justify-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-lg transition-all duration-300 hover:scale-105">
+                        <span>📘</span>
+                        <span class="text-sm">Facebook</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Login Link -->
+        <div class="mt-6 text-center">
+            <p class="text-muted-foreground">
+                Já tem uma conta no Vegas Casino?
+                <a href="{% url 'login' %}"
+                    class="text-primary hover:text-neon-gold font-semibold transition-colors duration-200">
+                    Fazer login 🎮
+                </a>
+            </p>
+        </div>
+
+        <!-- Benefits Showcase -->
+        <div class="mt-6 grid grid-cols-3 gap-4">
+            <div class="bg-card/30 rounded-lg p-4 text-center">
+                <div class="text-3xl mb-2">💰</div>
+                <h4 class="text-sm font-semibold text-neon-gold">500 Créditos</h4>
+                <p class="text-xs text-muted-foreground">Grátis no cadastro</p>
+            </div>
+            <div class="bg-card/30 rounded-lg p-4 text-center">
+                <div class="text-3xl mb-2">🏆</div>
+                <h4 class="text-sm font-semibold text-neon-gold">Conquistas</h4>
+                <p class="text-xs text-muted-foreground">Sistema de recompensas</p>
+            </div>
+            <div class="bg-card/30 rounded-lg p-4 text-center">
+                <div class="text-3xl mb-2">👑</div>
+                <h4 class="text-sm font-semibold text-neon-gold">Status VIP</h4>
+                <p class="text-xs text-muted-foreground">Bronze automático</p>
+            </div>
+        </div>
+
+        <!-- Security & Fair Play -->
+        <div class="mt-6 bg-accent/10 border border-accent/30 rounded-lg p-4">
+            <div class="flex items-start space-x-3">
+                <div class="text-accent text-2xl">🛡️</div>
+                <div>
+                    <h3 class="text-accent font-semibold text-sm">Segurança & Fair Play</h3>
+                    <p class="text-accent-foreground text-xs mt-1">
+                        • Criptografia SSL 256-bits<br>
+                        • Jogos certificados e auditados<br>
+                        • Suporte 24/7 em português
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function togglePassword(inputId, iconId) {
+        const passwordInput = document.getElementById(inputId);
+        const eyeIcon = document.getElementById(iconId);
+
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            eyeIcon.textContent = '🙈';
+        } else {
+            passwordInput.type = 'password';
+            eyeIcon.textContent = '👁️';
+        }
+    }
+
+    // Password strength checker
+    function checkPasswordStrength(password) {
+        let score = 0;
+        let feedback = [];
+
+        if (password.length >= 8) score++;
+        else feedback.push("Mínimo 8 caracteres");
+
+        if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score++;
+        else feedback.push("Maiúsculas e minúsculas");
+
+        if (/\d/.test(password)) score++;
+        else feedback.push("Pelo menos um número");
+
+        if (/[^a-zA-Z\d]/.test(password)) score++;
+        else feedback.push("Caractere especial");
+
+        return { score, feedback };
+    }
+
+    function updatePasswordStrength() {
+        const password = document.getElementById('{{ form.password1.id_for_label }}').value;
+        const strengthBars = document.querySelectorAll('#passwordStrength div');
+        const strengthText = document.getElementById('strengthText');
+
+        if (!password) {
+            strengthBars.forEach(bar => bar.classList.remove('bg-secondary', 'bg-yellow-500', 'bg-accent', 'bg-primary'));
+            strengthBars.forEach(bar => bar.classList.add('bg-muted'));
+            strengthText.textContent = 'Digite uma senha para ver a força';
+            return;
+        }
+
+        const { score, feedback } = checkPasswordStrength(password);
+
+        // Reset bars
+        strengthBars.forEach(bar => bar.classList.remove('bg-secondary', 'bg-yellow-500', 'bg-accent', 'bg-primary'));
+        strengthBars.forEach(bar => bar.classList.add('bg-muted'));
+
+        // Update bars based on score
+        const colors = ['bg-secondary', 'bg-yellow-500', 'bg-accent', 'bg-primary'];
+        const labels = ['Muito fraca', 'Fraca', 'Boa', 'Forte'];
+
+        for (let i = 0; i < score; i++) {
+            strengthBars[i].classList.remove('bg-muted');
+            strengthBars[i].classList.add(colors[score - 1]);
+        }
+
+        strengthText.textContent = labels[score - 1] || 'Muito fraca';
+        if (feedback.length > 0 && score < 4) {
+            strengthText.textContent += ` (Falta: ${feedback.join(', ')})`;
+        }
+    }
+
+    function checkPasswordMatch() {
+        const password1 = document.getElementById('{{ form.password1.id_for_label }}').value;
+        const password2 = document.getElementById('{{ form.password2.id_for_label }}').value;
+        const matchDiv = document.getElementById('passwordMatch');
+
+        if (!password2) {
+            matchDiv.innerHTML = '';
+            return;
+        }
+
+        if (password1 === password2) {
+            matchDiv.innerHTML = '<div class="flex items-center space-x-2 text-accent"><span>✅</span><span>Senhas conferem</span></div>';
+        } else {
+            matchDiv.innerHTML = '<div class="flex items-center space-x-2 text-secondary"><span>❌</span><span>Senhas não conferem</span></div>';
+        }
+    }
+
+    // Event listeners
+    document.addEventListener('DOMContentLoaded', function () {
+        const password1Input = document.getElementById('{{ form.password1.id_for_label }}');
+        const password2Input = document.getElementById('{{ form.password2.id_for_label }}');
+
+        password1Input.addEventListener('input', updatePasswordStrength);
+        password2Input.addEventListener('input', checkPasswordMatch);
+        password1Input.addEventListener('input', checkPasswordMatch);
+    });
+
+    // Form submission handling
+    document.getElementById('signupForm').addEventListener('submit', function (e) {
+        const submitBtn = document.getElementById('createAccountBtn');
+        const originalText = submitBtn.innerHTML;
+
+        submitBtn.innerHTML = `
+            <span class="flex items-center justify-center space-x-2">
+                <span>⏳</span>
+                <span>CRIANDO CONTA...</span>
+            </span>
+        `;
+
+        submitBtn.disabled = true;
+
+        // Se houver erro, restaurar o botão
+        setTimeout(() => {
+            if (document.querySelector('.text-secondary')) {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        }, 2000);
+    });
+</script>
+{% endblock %}
